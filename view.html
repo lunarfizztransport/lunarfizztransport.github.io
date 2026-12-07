@@ -56,7 +56,7 @@ body { display: flex; flex-direction: column; background: var(--bg); color: var(
     <span class="pct" id="pct" aria-live="polite">100%</span>
     <button type="button" class="btn" id="in" aria-label="Zoom in">+</button>
     <button type="button" class="btn" id="fit">Fit</button>
-    <a class="btn" href="./#collages">Back to site</a>
+    <a class="btn" id="back" href="./#collages">Back to site</a>
   </div>
 </header>
 <main class="stage" id="stage">
@@ -72,6 +72,8 @@ const $ = id => document.getElementById(id);
 const stage = $("stage"), img = $("img");
 const param = new URLSearchParams(location.search).get("img") || "";
 const path = param.replace(/^\//, "");
+// Opened from the full-page gallery: send "Back" there instead of the desktop.
+if (new URLSearchParams(location.search).get("from") === "collages") { $("back").href = "collages.html"; $("back").textContent = "Back to collages"; }
 let scale = 1, fitScale = 1, x = 0, y = 0;
 
 function apply() {

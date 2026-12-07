@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Collages · lunarfizztransport</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the Collages window popped out to a full page. Same bevelled grey chrome as the desktop site; a toolbar on top, the file grid filling the page, notes below. Clicking a collage opens the zoomable full-size view. Deliberately one look. */
+:root {
+  --bg: #050505;
+  --chrome: #C6C6C6;
+  --chrome-hi: #FFFFFF;
+  --chrome-lo: #7B7B7B;
+  --chrome-dk: #0A0A0A;
+  --well: #FFFFFF;
+  --ink: #0A0A0A;
+  --ink-soft: #4A4A4A;
+  --select: #1E3DD8;
+  --select-ink: #FFFFFF;
+  --f-pixel: "Silkscreen", "Courier New", monospace;
+  --f-label: "VT323", "Courier New", monospace;
+  --f-text: "IBM Plex Mono", "Courier New", monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-text); }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px dotted var(--select); outline-offset: 2px; }
+
+.raised { background: var(--chrome); border: 2px solid; border-color: var(--chrome-hi) var(--chrome-dk) var(--chrome-dk) var(--chrome-hi); box-shadow: inset -1px -1px 0 var(--chrome-lo); }
+.sunken { border: 2px solid; border-color: var(--chrome-lo) var(--chrome-hi) var(--chrome-hi) var(--chrome-lo); }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; font-family: var(--f-label); font-size: 20px; line-height: 1; color: var(--ink); text-decoration: none; cursor: pointer; }
+.btn:active { border-color: var(--chrome-dk) var(--chrome-hi) var(--chrome-hi) var(--chrome-dk); box-shadow: inset 1px 1px 0 var(--chrome-lo); }
+
+.top { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: calc(6px + env(safe-area-inset-top, 0px)) 12px 6px; background: var(--chrome); border-bottom: 2px solid var(--chrome-dk); }
+.top h1 { flex: 1 1 200px; min-width: 0; margin: 0; font-family: var(--f-pixel); font-size: 14px; font-weight: 400; letter-spacing: .04em; }
+.top h1 span { margin-left: 8px; font-family: var(--f-label); font-size: 18px; color: var(--ink-soft); }
+
+main { flex: 1; margin: 8px; background: var(--well); }
+.files { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px 18px; padding: 20px; }
+.file { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px; border: 0; background: none; color: var(--ink); text-align: center; text-decoration: none; }
+.file .thumb { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1; background: #111; padding: 8px; }
+.file img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.file .name { padding: 0 3px; font-family: var(--f-label); font-size: 20px; line-height: 1.05; }
+.file:hover .name, .file:focus-visible .name { background: var(--select); color: var(--select-ink); }
+.file:focus-visible { outline: none; }
+.card { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.story-link { padding: 0 4px; border: 0; background: none; font-family: var(--f-label); font-size: 17px; color: var(--select); text-decoration: underline; cursor: pointer; }
+
+.notes { max-width: 70ch; padding: 20px 22px 28px; border-top: 1px dashed var(--chrome-lo); font-size: 14px; color: var(--ink-soft); }
+.notes h2 { margin: 0 0 8px; font-family: var(--f-label); font-size: 21px; font-weight: 400; color: var(--ink); }
+.notes p { margin: 0 0 12px; }
+.notes a { color: var(--select); }
+.msg { padding: 24px; }
+
+/* Story window: a bevelled dialog over the page */
+dialog { width: min(600px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; display: flex; flex-direction: column; box-shadow: 4px 4px 0 rgba(0,0,0,.6); }
+dialog:not([open]) { display: none; }
+dialog::backdrop { background: rgba(0,0,0,.6); }
+dialog .bar { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 4px 0 8px; background: repeating-linear-gradient(#0A0A0A 0 2px, #2B2B2B 2px 3px); color: #FFF; }
+dialog .bar h2 { flex: 1; min-width: 0; margin: 0; font-family: var(--f-pixel); font-size: 13px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+dialog .ctl { width: 22px; height: 20px; padding: 0; font-family: var(--f-pixel); font-size: 11px; line-height: 1; cursor: pointer; color: var(--ink); }
+dialog .body { flex: 1; min-height: 0; overflow: auto; margin: 4px; padding: 20px 22px; background: var(--well); }
+dialog h3 { margin: 0 0 10px; font-family: var(--f-pixel); font-size: 18px; font-weight: 400; line-height: 1.3; }
+.story-note { margin: -4px 0 12px; font-family: var(--f-label); font-size: 19px; color: var(--ink-soft); }
+.story-text { white-space: pre-line; }
+
+@media (max-width: 520px) {
+  .top h1 span { display: none; }
+  .files { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 18px 12px; padding: 14px; }
+  main { margin: 6px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Collages <span id="count"></span></h1>
+  <a class="btn raised" href="./#collages">◀ Back to desktop</a>
+</header>
+
+<main class="sunken">
+  <div class="files" id="files"></div>
+  <p class="msg" id="status" hidden>Couldn't load the collages. Refresh the page to try again.</p>
+  <section class="notes">
+    <h2>About these collages</h2>
+    <p>Sometimes I go into a collage with an idea. Other times I see something that calls to me, and a strong idea forms from there.</p>
+    <p>Then I go digging through random scraps: old National Geographics, stray photos, whatever paper I've got. None of it was meant to go together, and the fun part is getting unrelated images to mean something in a weird, fantastical way. Stuff changes along the way, with lots of redoing and undoing. But the idea stays, and that's where the inspiration comes from.</p>
+    <p>Prints and commissions are open. Message me on Instagram at <a class="ig-link" href="https://www.instagram.com/lunarfizztransport/" target="_blank" rel="noopener">@lunarfizztransport</a>.</p>
+  </section>
+</main>
+
+<dialog class="raised" id="story" aria-labelledby="story-bar">
+  <div class="bar"><h2 id="story-bar">Story.txt</h2><button type="button" class="ctl raised" id="story-close" aria-label="Close">×</button></div>
+  <div class="body">
+    <h3 id="story-title"></h3>
+    <p class="story-note" id="story-note" hidden></p>
+    <div class="story-text" id="story-text"></div>
+  </div>
+</dialog>
+
+<script>
+/* Same data as the Collages window: data/pieces.json and data/site.json.
+   Clicking a collage opens view.html (zoomable full size), which links back here. */
+const $ = id => document.getElementById(id);
+const src = p => String(p.image || "").replace(/^\//, "");
+
+async function getJSON(path) {
+  try { const r = await fetch(path + "?v=" + Date.now()); return r.ok ? await r.json() : null; } catch (e) { return null; }
+}
+
+function openStory(p) {
+  const name = (p.title || "Untitled") + ".txt";
+  $("story-bar").textContent = name;
+  $("story-title").textContent = p.title || "Untitled";
+  $("story-text").textContent = p.story || "";
+  $("story-note").textContent = p.story_note || ""; $("story-note").hidden = !p.story_note;
+  $("story").showModal();
+}
+$("story-close").onclick = () => $("story").close();
+$("story").addEventListener("click", e => { if (e.target === $("story")) $("story").close(); });
+
+function render(pieces) {
+  const box = $("files");
+  pieces.forEach(p => {
+    const card = document.createElement("div"); card.className = "card";
+    const a = document.createElement("a");
+    a.className = "file";
+    a.href = "view.html?from=collages&img=" + encodeURIComponent(src(p));
+    a.innerHTML = `<div class="thumb"><img alt="" loading="lazy" decoding="async"></div><span class="name"></span>`;
+    a.querySelector("img").src = src(p); a.querySelector("img").alt = p.title || "";
+    a.querySelector(".name").textContent = p.title || "Untitled";
+    const meta = [p.year, p.size].filter(Boolean).join(" · ");
+    if (meta) a.title = meta;
+    card.appendChild(a);
+    if (p.story) {
+      const s = document.createElement("button");
+      s.type = "button"; s.className = "story-link";
+      s.textContent = `Read the ${p.story_type === "poem" ? "poem" : "story"}`;
+      s.onclick = () => openStory(p);
+      card.appendChild(s);
+    }
+    box.appendChild(card);
+  });
+  $("count").textContent = `${pieces.length} object${pieces.length === 1 ? "" : "s"}`;
+}
+
+(async function start() {
+  const [site, pieces] = await Promise.all([getJSON("data/site.json"), getJSON("data/pieces.json")]);
+  if (site && site.instagram) {
+    const ig = "https://www.instagram.com/" + site.instagram + "/";
+    document.querySelectorAll(".ig-link").forEach(a => { a.href = ig; a.textContent = "@" + site.instagram; });
+  }
+  if (!Array.isArray(pieces)) { $("status").hidden = false; return; }
+  const list = pieces.filter(p => p && p.image);
+  const f = list.findIndex(p => p.featured);
+  if (f > 0) list.unshift(...list.splice(f, 1));
+  render(list);
+})();
+</script>
+</body>
+</html>
