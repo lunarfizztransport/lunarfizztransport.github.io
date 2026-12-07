@@ -204,7 +204,6 @@ a, button, .btn, .icon, .file, .task, .win .ctl, .win .bar, [data-open] { cursor
       <p>My collages explore societal issues like climate change and the human condition, alongside more fantastical imagery. I work with hand-cut paper sourced from vintage magazines, old photographs, and found printed material.</p>
       <p>Each piece starts with an idea, sometimes sparked by an image I come across. I then search through unrelated sources, cutting and rearranging until disparate images merge into a single composition. The work evolves through constant revision, but the original concept remains the throughline. Some pieces are paired with a short story or poem I've written, extending the work into text.</p>
       <p>Prints and commissions are open. Message me on Instagram at <a class="ig-link" href="https://www.instagram.com/lunarfizztransport/" target="_blank" rel="noopener">@lunarfizztransport</a>.</p>
-      <p id="stories-note" hidden>Some collages come with a short story or poem I wrote. Open one and click <em>Read the story</em> (or poem).</p>
     </div>
   </div>
   <div class="status sunken"><span id="files-count">Loading…</span><span class="links"><span>Hand-cut paper, photographed</span><a href="collages.html" target="_blank" rel="noopener">Open full page ↗</a></span></div>
@@ -524,7 +523,7 @@ async function getJSON(path) {
   PIECES = list;
   renderFiles();
   const anyStory = PIECES.some(p => p.story);
-  $("stories-note").hidden = !anyStory; $("about-stories").hidden = !anyStory;
+  $("about-stories").hidden = !anyStory;
 })();
 </script>
 </body>
